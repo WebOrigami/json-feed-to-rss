@@ -28,3 +28,5 @@ An optional second parameter can supply the following options:
 
 - `feed_url`: the public URL where the RSS feed lives
 - `language`: a [language tag](https://en.wikipedia.org/wiki/IETF_language_tag) identifying the language of the feed content
+
+The RSS channel uses the feed’s `icon` for its `<image>`, falling back to `favicon` if needed. The converter omits the image if neither URL is available or if the feed lacks the required image title or link (`title` and `home_page_url`).

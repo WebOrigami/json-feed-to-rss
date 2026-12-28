@@ -23,6 +23,18 @@ export default function jsonFeedToRss(jsonFeed, options = {}) {
   validateXmlCharacters(feed_url);
   validateXmlCharacters(language);
 
+  const imageUrl = jsonFeed.icon || jsonFeed.favicon;
+  let imageElement = "";
+  if (imageUrl && title && home_page_url) {
+    validateXmlCharacters(imageUrl);
+    imageElement = `    <image>
+      <url>${escapeXml(imageUrl)}</url>
+      <title>${escapeXml(title)}</title>
+      <link>${escapeXml(home_page_url)}</link>
+    </image>
+`;
+  }
+
   const itemsRss = items?.map((story) => itemRss(story)).join("") ?? [];
 
   const titleElement = title ? `    <title>${escapeXml(title)}</title>\n` : "";
@@ -42,7 +54,7 @@ export default function jsonFeedToRss(jsonFeed, options = {}) {
   return `<?xml version="1.0" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
-${titleElement}${descriptionElement}${linkElement}${languageElement}${feedLinkElement}${itemsRss}  </channel>
+${titleElement}${descriptionElement}${linkElement}${languageElement}${feedLinkElement}${imageElement}${itemsRss}  </channel>
 </rss>`;
 }
 
