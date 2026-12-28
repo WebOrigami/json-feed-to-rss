@@ -3,6 +3,50 @@ import { describe, test } from "node:test";
 import jsonFeedToRss from "../src/jsonFeedToRss.js";
 
 describe("jsonFeedToRss", () => {
+  test("uses the feed icon in preference to the favicon and escapes image fields", () => {
+    const result = jsonFeedToRss({
+      title: "News & Notes",
+      home_page_url: "https://example.com/?a=1&b=2",
+      icon: "https://example.com/icon.png?a=1&b=2",
+      favicon: "https://example.com/favicon.png",
+    });
+
+    assert.ok(result.includes(`    <image>
+      <url>https://example.com/icon.png?a=1&amp;b=2</url>
+      <title>News &amp; Notes</title>
+      <link>https://example.com/?a=1&amp;b=2</link>
+    </image>`));
+    assert.doesNotMatch(result, /favicon/);
+  });
+
+  test("falls back to the favicon when there is no icon", () => {
+    const result = jsonFeedToRss({
+      title: "Notes",
+      home_page_url: "https://example.com/",
+      favicon: "https://example.com/favicon.png",
+    });
+
+    assert.ok(result.includes("<url>https://example.com/favicon.png</url>"));
+  });
+
+  test("omits incomplete channel images", () => {
+    const icon = "https://example.com/icon.png";
+    const home_page_url = "https://example.com/";
+    assert.doesNotMatch(jsonFeedToRss({ icon, home_page_url }), /<image>/);
+    assert.doesNotMatch(jsonFeedToRss({ icon, title: "Notes" }), /<image>/);
+  });
+
+  test("rejects XML-invalid characters in image URLs", () => {
+    assert.throws(
+      () => jsonFeedToRss({
+        title: "Notes",
+        home_page_url: "https://example.com/",
+        icon: "https://example.com/\u000B.png",
+      }),
+      /XML 1\.0.*U\+000B/
+    );
+  });
+
   test("throws for invalid dates", () => {
     const jsonFeed = {
       title: "Test Feed",
